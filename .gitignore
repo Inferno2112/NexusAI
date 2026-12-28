@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+coverage/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/
+
+# Operating system
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.tsbuildinfo
+.vite/
+
+# Local Postman workspace and globals
+.postman/
+postman/globals/
