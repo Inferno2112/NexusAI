@@ -1,23 +1,38 @@
 import type {
     Request,
-    Response
+    Response,
+    NextFunction
 } from "express";
 
 import { getHealthStatus } from "./health.service.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
+import { AppError } from "../../utils/AppError.js";
 
-export const healthCheck = (
+export const healthCheck = async (
     req: Request,
-    res: Response
-): void => {
+    res: Response,
+    next: NextFunction
+): Promise<void> => {
 
-    const health = getHealthStatus();
+    try {
+        const health = await getHealthStatus();
 
-    res.status(200).json(
-        new ApiResponse(
-            200,
-            "NexusAI API is running",
-            health
-        )
-    );
+        if (health.status === "unhealthy") {
+            throw new AppError(
+                "Database is unavailable",
+                503
+            );
+        }
+
+        res.status(200).json(
+            new ApiResponse(
+                200,
+                "NexusAI API is running",
+                health
+            )
+        );
+
+    } catch (error) {
+        next(error);
+    }
 };

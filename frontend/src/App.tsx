@@ -103,6 +103,18 @@ function App() {
               </p>
 
               <p className="text-sm text-zinc-400">
+                Database:{" "}
+
+                <span className={
+                  health.database === "connected"
+                    ? "text-emerald-400"
+                    : "text-red-400"
+                }>
+                  {health.database}
+                </span>
+              </p>
+
+              <p className="text-sm text-zinc-400">
                 Uptime: {Math.floor(health.uptime)}s
               </p>
 

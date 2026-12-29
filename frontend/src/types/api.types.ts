@@ -8,6 +8,7 @@ export interface ApiResponse<T> {
 export interface HealthStatus {
     status: string;
     service: string;
+    database: "connected" | "disconnected";
     uptime: number;
     timestamp: string;
 }

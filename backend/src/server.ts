@@ -1,30 +1,98 @@
+import type { Server } from "node:http";
+
 import app from "./app.js";
 import { env } from "./config/env.js";
 
-const server = app.listen(env.PORT, () => {
-    console.log(
-        `NexusAI server running at http://localhost:${env.PORT}`
-    );
+import {
+    connectDatabase,
+    disconnectDatabase
+} from "./db/index.js";
 
-    console.log(
-        `Environment: ${env.NODE_ENV}`
-    );
-});
+let server: Server | undefined;
 
-const shutdown = (signal: string) => {
-    console.log(`${signal} received. Shutting down...`);
+let isShuttingDown = false;
 
-    server.close((error) => {
-        if (error) {
-            console.error(error);
-            process.exit(1);
-        }
+const startServer = async () => {
+    try {
+        await connectDatabase();
 
-        console.log("HTTP server closed");
-        process.exit(0);
-    });
+        server = app.listen(env.PORT, () => {
+            console.log(
+                `NexusAI server running at http://localhost:${env.PORT}`
+            );
+
+            console.log(
+                `Environment: ${env.NODE_ENV}`
+            );
+        });
+
+        server.on("error", (error) => {
+            console.error("HTTP server error:", error);
+
+            void shutdown("HTTP_SERVER_ERROR", 1);
+        });
+
+    } catch (error) {
+        console.error(
+            "Failed to start NexusAI:",
+            error
+        );
+
+        await shutdown("STARTUP_ERROR", 1);
+    }
 };
 
-process.on("SIGINT", () => shutdown("SIGINT"));
+const shutdown = async (
+    signal: string,
+    exitCode = 0
+) => {
+    if (isShuttingDown) return;
 
-process.on("SIGTERM", () => shutdown("SIGTERM"));
+    isShuttingDown = true;
+
+    console.log(`${signal} received. Shutting down...`);
+
+    const forceExit = setTimeout(() => {
+        console.error("Shutdown timed out");
+        process.exit(1);
+    }, 10000);
+
+    forceExit.unref();
+
+    try {
+        if (server?.listening) {
+            await new Promise<void>((resolve, reject) => {
+                server!.close((error) => {
+                    if (error) {
+                        reject(error);
+                    } else {
+                        resolve();
+                    }
+                });
+            });
+
+            console.log("HTTP server closed");
+        }
+
+        await disconnectDatabase();
+
+        clearTimeout(forceExit);
+
+        process.exitCode = exitCode;
+
+    } catch (error) {
+        console.error("Shutdown failed:", error);
+
+        process.exit(1);
+    }
+};
+
+process.on("SIGINT", () => {
+    void shutdown("SIGINT");
+});
+
+process.on("SIGTERM", () => {
+    void shutdown("SIGTERM");
+});
+
+void startServer();

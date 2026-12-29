@@ -22,7 +22,20 @@ const envSchema = z.object({
 
     APP_NAME: z.string()
         .trim()
-        .min(1, "Application name is required")
+        .min(1, "Application name is required"),
+
+
+    DATABASE_URL: z.string()
+    .url()
+    .refine(
+        (url) =>
+            url.startsWith("postgresql://") ||
+            url.startsWith("postgres://"),
+        {
+            message: "Invalid PostgreSQL connection URL"
+        }
+    )
+
 });
 
 const result = envSchema.safeParse(process.env);
