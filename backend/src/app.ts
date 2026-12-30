@@ -10,6 +10,10 @@ import { notFound } from "./middlewares/notFound.middleware.js";
 
 import { errorHandler } from "./middlewares/error.middleware.js";
 
+import cookieParser from "cookie-parser";
+
+import { AppError } from "./utils/AppError.js";
+
 const app = express();
 
 // Security headers
@@ -26,6 +30,8 @@ app.use(express.json({
     limit: "1mb"
 }));
 
+app.use(cookieParser());
+
 app.use(express.urlencoded({
     extended: true,
     limit: "1mb"
@@ -37,6 +43,23 @@ app.get("/", (req, res) => {
         message: "Welcome to NexusAI API",
         version: "1.0.0"
     });
+});
+
+// Check browser origins for authentication mutations.
+app.use("/api/v1/auth", (req, res, next) => {
+    const safeMethods = ["GET", "HEAD", "OPTIONS"];
+    const origin = req.get("origin");
+
+    if (
+        !safeMethods.includes(req.method) &&
+        origin &&
+        origin !== env.CLIENT_URL
+    ) {
+        next(new AppError("Request origin not allowed", 403));
+        return;
+    }
+
+    next();
 });
 
 // Versioned API routes

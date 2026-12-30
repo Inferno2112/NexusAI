@@ -34,7 +34,10 @@ const envSchema = z.object({
         {
             message: "Invalid PostgreSQL connection URL"
         }
-    )
+    ),
+
+    JWT_ACCESS_SECRET: z.string()
+    .min(64, "JWT secret must be at least 64 characters")
 
 });
 

@@ -39,3 +39,4 @@ export const disconnectDatabase = async (): Promise<void> => {
 
     console.log("PostgreSQL connection pool closed");
 };
+
