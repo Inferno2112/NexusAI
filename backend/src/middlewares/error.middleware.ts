@@ -19,6 +19,10 @@ export const errorHandler = (
         return;
     }
 
+    if (err instanceof SyntaxError && "type" in err && err.type === "entity.parse.failed") {
+        err = new AppError("Invalid JSON body", 400);
+    }
+
     const statusCode =
         err instanceof AppError
             ? err.statusCode

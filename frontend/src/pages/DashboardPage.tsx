@@ -1,3 +1,4 @@
+import Organizations from "../components/Organizations";
 import { useState } from "react";
 
 import { useNavigate } from "react-router-dom";
@@ -70,6 +71,8 @@ export default function DashboardPage() {
                     Logout
                 </button>
             </header>
+
+            {user && <Organizations key={user.id} userId={user.id} />}
 
             <section className="mt-10 max-w-xl rounded-xl border border-zinc-800 bg-zinc-900 p-6 space-y-4">
                 <h2 className="text-2xl font-semibold">

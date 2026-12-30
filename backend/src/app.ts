@@ -45,8 +45,8 @@ app.get("/", (req, res) => {
     });
 });
 
-// Check browser origins for authentication mutations.
-app.use("/api/v1/auth", (req, res, next) => {
+// Check browser origins for authenticated mutations.
+app.use(["/api/v1/auth", "/api/v1/organizations"], (req, res, next) => {
     const safeMethods = ["GET", "HEAD", "OPTIONS"];
     const origin = req.get("origin");
 

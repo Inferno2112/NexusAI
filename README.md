@@ -165,3 +165,7 @@ Start with the [contribution guide](CONTRIBUTING.md), then check the [issues](ht
 ## License
 
 Distributed under the [MIT License](LICENSE).
+
+## Module 4
+
+See [Organizations and workspaces](docs/ORGANIZATIONS.md) for migration steps, permissions, API endpoints and security tests.
